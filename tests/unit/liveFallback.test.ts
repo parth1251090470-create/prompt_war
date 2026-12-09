@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StreamEvent } from "@/lib/schemas/event";
 import { fixtureInput } from "@/tests/fixtures/plan";
+import type * as LlmModule from "@/lib/agents/llm";
 
 // The live LLM fails every call, as when the provider is down.
 vi.mock("@/lib/agents/llm", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/agents/llm")>();
+  const actual = await importOriginal<typeof LlmModule>();
   return {
     ...actual,
     createGroqInvoker: () => ({

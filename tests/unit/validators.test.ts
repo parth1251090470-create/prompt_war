@@ -124,8 +124,8 @@ describe("validateSchedule", () => {
     ];
     const issues = validateSchedule(slots);
     expect(issues).toHaveLength(1);
-    expect(issues[0].area).toBe("schedule");
-    expect(issues[0].problem).toContain("overlaps");
+    expect(issues[0]?.area).toBe("schedule");
+    expect(issues[0]?.problem).toContain("overlaps");
   });
 
   it("flags every slot a long background slot covers, not only its neighbour", () => {
@@ -146,8 +146,8 @@ describe("validateSchedule", () => {
     // Livestream overlaps the rehearsal and all three later slots.
     expect(issues).toHaveLength(4);
     expect(issues.every((i) => i.problem.includes("Livestream"))).toBe(true);
-    expect(issues[0].fix_instruction).toContain("runs all along");
-    expect(issues[0].fix_instruction).toContain('"Livestream"');
+    expect(issues[0]?.fix_instruction).toContain("runs all along");
+    expect(issues[0]?.fix_instruction).toContain('"Livestream"');
   });
 
   it("keeps issue text within the plan schema limits even for 120-character titles", () => {

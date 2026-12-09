@@ -30,6 +30,7 @@ Give it an event, date, budget and guest count. **Mastermind** breaks the brief 
 - [Agent architecture](#agent-architecture)
 - [Quick start](#running-the-project)
 - [Testing](#testing)
+- [Code quality](#code-quality)
 - [Project structure](#project-structure)
 - [Environment variables](#environment-variables)
 - [Security](#security--operational-notes)
@@ -135,6 +136,13 @@ The e2e suite runs the whole planner in Demo Mode, checks security headers and t
 page runs with no CSP violations, checks 44 px touch targets on a phone, and audits every screen with
 [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.2 AA, including the form's
 error state and keyboard-only use.
+
+## Code quality
+
+- **TypeScript at its strictest**: `strict` plus `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`.
+- **ESLint with zero warnings allowed**: Next.js core-web-vitals and TypeScript rules, plus function complexity ≤ 15, nesting depth ≤ 4, files ≤ 400 lines, no `any`, no non-null assertions, type-only imports and `eqeqeq`.
+- **Small, single-purpose modules**: agents, graph state, guardrails, prompts, streaming and browser logic live in separate files, and the browser logic has no React in it, so each piece is tested on its own.
+- **Consistent style**: Prettier and EditorConfig, checked in CI.
 
 ## Project structure
 

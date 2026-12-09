@@ -4,6 +4,7 @@ import { runAgentTrioGraph } from "@/lib/agents/graph";
 import { createDemoInvoker } from "@/lib/agents/demo";
 import type { StructuredInvoker } from "@/lib/agents/llm";
 import { fixtureInput, fixtureIssue, makePlan } from "@/tests/fixtures/plan";
+import { itemAt } from "@/tests/fixtures/itemAt";
 
 describe("Devil's Advocate prompt", () => {
   const plan = makePlan();
@@ -18,7 +19,7 @@ describe("Devil's Advocate prompt", () => {
     );
     const payload = JSON.parse(user) as { checklist: string[]; previousIssues?: unknown };
     expect(payload.checklist).toHaveLength(plan.checklist.length);
-    expect(payload.checklist[0]).toContain(plan.checklist[0].task);
+    expect(payload.checklist[0]).toContain(itemAt(plan.checklist, 0).task);
     expect(payload.checklist[0]).toMatch(/^\[(essential|recommended)\/\w+\] .*due \d+ day/);
     expect(payload.previousIssues).toBeUndefined();
   });
@@ -34,7 +35,7 @@ describe("Devil's Advocate prompt", () => {
     );
     expect(system).toMatch(/fixed the total budget, the guest count/);
     const payload = JSON.parse(user) as { previousIssues: Array<{ problem: string }> };
-    expect(payload.previousIssues[0].problem).toBe("Dinner btoo/b short");
+    expect(payload.previousIssues[0]?.problem).toBe("Dinner btoo/b short");
   });
 });
 
@@ -65,7 +66,7 @@ describe("revision rounds", () => {
 
     const result = await runAgentTrioGraph(fixtureInput, { invoker });
     expect(result.approved).toBe(true);
-    expect(critiques[0].previousIssues).toBeUndefined();
+    expect(itemAt(critiques, 0).previousIssues).toBeUndefined();
     expect(critiques.at(-1)?.previousIssues?.map((i) => i.problem)).toContain("Dinner too short");
   });
 });

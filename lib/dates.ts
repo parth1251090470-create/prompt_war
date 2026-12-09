@@ -7,8 +7,14 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MINUTES_PER_DAY = 24 * 60;
 
+/** Splits "YYYY-MM-DD" into numbers; a missing part becomes NaN. */
+export function parseYmd(ymd: string): [year: number, month: number, day: number] {
+  const [y = NaN, m = NaN, d = NaN] = ymd.split("-").map(Number);
+  return [y, m, d];
+}
+
 function toUtcMs(ymd: string): number {
-  const [y, m, d] = ymd.split("-").map(Number);
+  const [y, m, d] = parseYmd(ymd);
   return Date.UTC(y, m - 1, d);
 }
 
@@ -35,7 +41,7 @@ export function formatDisplayDate(ymd: string): string {
 
 /** Parses "HH:MM" into minutes since midnight. */
 export function timeToMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
+  const [h = NaN, m = NaN] = hhmm.split(":").map(Number);
   return h * 60 + m;
 }
 

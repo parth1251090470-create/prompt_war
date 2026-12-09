@@ -76,7 +76,7 @@ describe("runRefinement", () => {
 
     expect(refined.input.guests).toBe(150);
     expect(refined.refinements).toHaveLength(1);
-    expect(refined.refinements[0].changedAreas).toEqual(["schedule", "budget", "checklist"]);
+    expect(refined.refinements[0]?.changedAreas).toEqual(["schedule", "budget", "checklist"]);
     expect(events.some((e) => e.type === "critique")).toBe(true);
     expect(FinalPlanSchema.safeParse(JSON.parse(JSON.stringify(refined))).success).toBe(true);
   });

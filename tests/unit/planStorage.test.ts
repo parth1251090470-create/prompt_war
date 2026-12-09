@@ -13,6 +13,7 @@ import {
 } from "@/lib/planStorage";
 import { buildDemoBudget, buildDemoChecklist, buildDemoSchedule } from "@/lib/agents/demo";
 import { EventInputSchema, type FinalPlan } from "@/lib/schemas/event";
+import { itemAt } from "@/tests/fixtures/itemAt";
 
 /** A minimal browser window: events plus a Map-backed localStorage. */
 function stubWindow(storage: Partial<Storage> | "blocked") {
@@ -102,7 +103,7 @@ describe("planStorage", () => {
   it("clears the plan together with its checklist progress", () => {
     const id = getPlanId(plan);
     saveLastPlan(plan);
-    saveChecklistProgress(id, { [plan.checklist[0].id]: true });
+    saveChecklistProgress(id, { [itemAt(plan.checklist, 0).id]: true });
     clearLastPlan();
     expect(readLastPlanRaw()).toBeNull();
     expect(readChecklistProgressRaw(id)).toBeNull();
@@ -114,7 +115,8 @@ describe("planStorage", () => {
   });
 
   it("carries ticks over to a refined plan only for unchanged tasks", () => {
-    const [kept, rewritten] = plan.checklist;
+    const kept = itemAt(plan.checklist, 0);
+    const rewritten = itemAt(plan.checklist, 1);
     saveChecklistProgress(getPlanId(plan), { [kept.id]: true, [rewritten.id]: true });
     const refined: FinalPlan = {
       ...plan,

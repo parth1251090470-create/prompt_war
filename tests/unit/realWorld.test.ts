@@ -114,7 +114,7 @@ describe("demo plan follows the brief", () => {
     for (const startTime of ["18:00", "23:30", "00:30"]) {
       const input = { ...baseInput, startTime };
       const fixed = buildDemoSchedule(input, true).slots;
-      expect(fixed[1].startTime).toBe(startTime);
+      expect(fixed[1]?.startTime).toBe(startTime);
       expect(validateSchedule(fixed)).toEqual([]);
       // The draft keeps its deliberate overlap so the send-back loop still runs
       expect(validateSchedule(buildDemoSchedule(input, false).slots)).toHaveLength(1);

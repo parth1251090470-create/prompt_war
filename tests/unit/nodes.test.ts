@@ -18,7 +18,7 @@ describe("mergeCritiqueIssues", () => {
     const llmNew = { ...llmRepeat, area: "schedule" as const, problem: "Dinner too late" };
     const merged = mergeCritiqueIssues([issue("Over budget")], [llmRepeat, llmNew]);
     expect(merged).toHaveLength(2);
-    expect(merged[0].source).toBe("validator");
+    expect(merged[0]?.source).toBe("validator");
     expect(merged[1]).toMatchObject({ problem: "Dinner too late", source: "devils_advocate" });
   });
 });
@@ -50,7 +50,7 @@ describe("RunTracker", () => {
     const all = tracker.refinements();
     expect(all).toHaveLength(MAX_REFINEMENTS);
     expect(all.at(-1)?.instruction).toBe("change 99");
-    expect(all[0].instruction).toBe("change 1");
+    expect(all[0]?.instruction).toBe("change 1");
   });
 });
 

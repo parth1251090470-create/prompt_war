@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { daysBetween } from "@/lib/dates";
+import { daysBetween, parseYmd } from "@/lib/dates";
 
 export const SUPPORTED_CURRENCIES = ["INR", "USD", "EUR", "GBP", "AED", "SGD"] as const;
 export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number];
@@ -51,7 +51,7 @@ export function getEarliestTimeZoneTodayDateString(now: Date = new Date()): stri
 
 export function isValidCalendarDate(dateStr: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
-  const [y, m, d] = dateStr.split("-").map(Number);
+  const [y, m, d] = parseYmd(dateStr);
   const parsed = new Date(Date.UTC(y, m - 1, d));
   return (
     parsed.getUTCFullYear() === y && parsed.getUTCMonth() === m - 1 && parsed.getUTCDate() === d

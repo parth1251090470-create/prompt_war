@@ -1,5 +1,5 @@
 import "server-only";
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import type { StreamEvent } from "@/lib/schemas/event";
 import { consumeRateLimit } from "@/lib/security/sharedRateLimit";
 import { getClientIp } from "@/lib/security/clientIp";

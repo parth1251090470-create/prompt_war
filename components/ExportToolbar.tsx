@@ -11,6 +11,18 @@ interface ExportToolbarProps {
   onReset: () => void;
 }
 
+type CopyStatus = "idle" | "copied" | "failed";
+
+/** What the copy button and the screen-reader announcement say in each copy state. */
+const COPY_TEXT: Record<CopyStatus, { button: string; announcement: string }> = {
+  idle: { button: "Copy as text", announcement: "" },
+  copied: { button: "Copied text", announcement: "Plan copied to clipboard." },
+  failed: {
+    button: "Copy failed — use Download",
+    announcement: "Copy failed. Use Download JSON instead.",
+  },
+};
+
 function fileSlug(plan: FinalPlan): string {
   const name = plan.input.eventType
     .toLowerCase()
@@ -72,7 +84,7 @@ function formatPlanAsText(plan: FinalPlan): string {
 }
 
 export default function ExportToolbar({ plan, planId, onReset }: ExportToolbarProps) {
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -114,18 +126,10 @@ export default function ExportToolbar({ plan, planId, onReset }: ExportToolbarPr
 
       <div className="flex flex-wrap items-center gap-3">
         <span className="sr-only" aria-live="polite">
-          {copyStatus === "copied"
-            ? "Plan copied to clipboard."
-            : copyStatus === "failed"
-              ? "Copy failed. Use Download JSON instead."
-              : ""}
+          {COPY_TEXT[copyStatus].announcement}
         </span>
         <button type="button" onClick={handleCopy} className="btn btn-ghost">
-          {copyStatus === "copied"
-            ? "Copied text"
-            : copyStatus === "failed"
-              ? "Copy failed — use Download"
-              : "Copy as text"}
+          {COPY_TEXT[copyStatus].button}
         </button>
 
         <button

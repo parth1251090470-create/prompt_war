@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { RefineRequestSchema } from "@/lib/schemas/event";
 import { RefinementNotApplicableError, runRefinement } from "@/lib/agents/graph";
 import {

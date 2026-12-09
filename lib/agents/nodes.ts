@@ -33,7 +33,7 @@ import {
   RefinementNotApplicableError,
   refinementIssues,
 } from "@/lib/agents/refinement";
-import { type RefineStart, RunTracker, toFinalPlan } from "@/lib/agents/runTracker";
+import { type RefineStart, type RunTracker, toFinalPlan } from "@/lib/agents/runTracker";
 import {
   critiqueStatus,
   ensureUniqueChecklistIds,

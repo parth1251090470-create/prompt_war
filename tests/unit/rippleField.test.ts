@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RippleField } from "@/lib/client/rippleField";
+import { itemAt } from "@/tests/fixtures/itemAt";
 
 const pixelsFor = (field: RippleField) => new Uint8ClampedArray(field.width * field.height * 4);
 
@@ -24,10 +25,11 @@ describe("RippleField", () => {
     expect(field.step(pixels)).toBe(true);
     field.step(pixels);
     const drawn = Array.from({ length: pixels.length / 4 }, (_, i) => i * 4).filter(
-      (p) => pixels[p + 3] > 0
+      (p) => itemAt(pixels, p + 3) > 0
     );
     expect(drawn.length).toBeGreaterThan(0);
-    expect([pixels[drawn[0]], pixels[drawn[0] + 1], pixels[drawn[0] + 2]]).toEqual([29, 77, 69]);
+    const firstDrawn = itemAt(drawn, 0);
+    expect(Array.from(pixels.subarray(firstDrawn, firstDrawn + 3))).toEqual([29, 77, 69]);
     expect(settle(field, pixels)).toBeLessThan(5000);
   });
 
@@ -39,7 +41,7 @@ describe("RippleField", () => {
     field.step(pixels);
     let vermilion = 0;
     for (let p = 0; p < pixels.length; p += 4) {
-      if (pixels[p + 3] > 0 && pixels[p] === 217) vermilion++;
+      if (itemAt(pixels, p + 3) > 0 && pixels[p] === 217) vermilion++;
     }
     expect(vermilion).toBeGreaterThan(0);
   });

@@ -113,6 +113,37 @@ function retryDelayMs(attempt: number, ...errors: unknown[]): number {
   return Math.max(BASE_BACKOFF_MS * 2 ** attempt, Math.min(requested ?? 0, MAX_RETRY_AFTER_MS));
 }
 
+/** The model a call starts on: its own, else GROQ_MODEL, else the default. */
+function primaryModel(options?: InvokeOptions): string {
+  return options?.model?.trim() || process.env.GROQ_MODEL?.trim() || DEFAULT_MODEL;
+}
+
+/** Walks the model fallback chain of one call, logging each switch (model ids and status only). */
+class ModelChain {
+  current: string;
+  /** True once the call has moved off its first model. */
+  onFallback = false;
+  private readonly remaining: string[];
+
+  constructor(primary: string) {
+    const [first, ...fallbacks] = modelCandidates(primary);
+    this.current = first;
+    this.remaining = fallbacks;
+  }
+
+  /** Moves on to the next model because of `reason`; false when none is left. */
+  advance(reason: unknown): boolean {
+    const next = this.remaining.shift();
+    if (next === undefined) return false;
+    console.warn(
+      `[llm] ${this.current} failed (HTTP ${getHttpStatus(reason) ?? "n/a"}); switching to ${next}.`
+    );
+    this.current = next;
+    this.onFallback = true;
+    return true;
+  }
+}
+
 /**
  * Creates a structured-output invoker (Groq, with Gemini as an optional fallback) with:
  * - a per-request time window that also respects an overall deadline,
@@ -165,72 +196,73 @@ export function createGroqInvoker(invokerOptions: GroqInvokerOptions = {}): Stru
     return repairAndParseJson(text, schema);
   };
 
+  /** The repair call's result, or why it failed. */
+  const tryRepair = async <T>(
+    llm: ChatModel,
+    schema: z.ZodType<T>,
+    messages: ChatMessages
+  ): Promise<{ ok: true; value: T } | { ok: false; error: unknown }> => {
+    try {
+      return { ok: true, value: await repairOnce(llm, schema, messages) };
+    } catch (error) {
+      throwIfAborted();
+      return { ok: false, error };
+    }
+  };
+
+  /**
+   * Waits before retry number `attempt`. Returns false, without waiting, when the retries
+   * are used up or the wait would leave too little of the time budget.
+   */
+  const waitBeforeRetry = async (attempt: number, ...errors: unknown[]): Promise<boolean> => {
+    if (attempt >= MAX_RETRIES) return false;
+    const delayMs = retryDelayMs(attempt, ...errors);
+    if (deadline - Date.now() - delayMs < MIN_REQUEST_WINDOW_MS) return false;
+    await sleep(delayMs, signal);
+    return true;
+  };
+
   return {
     async invokeStructured<T>(
       schema: z.ZodType<T>,
       messages: ChatMessages,
       options?: InvokeOptions
     ): Promise<T> {
-      const primary = options?.model?.trim() || process.env.GROQ_MODEL?.trim() || DEFAULT_MODEL;
-      const models = modelCandidates(primary);
-      let modelIndex = 0;
+      const chain = new ModelChain(primaryModel(options));
       let retries = 0;
       let lastError: unknown;
-      /** Moves on to the next model, logging why (model ids and status only). */
-      const switchModel = (reason: unknown) => {
-        console.warn(
-          `[llm] ${models[modelIndex]} failed (HTTP ${getHttpStatus(reason) ?? "n/a"}); switching to ${models[modelIndex + 1]}.`
-        );
-        modelIndex++;
-      };
 
       for (;;) {
-        const llm = createChatModel(models[modelIndex], options);
-        const hasNextModel = modelIndex + 1 < models.length;
+        const llm = createChatModel(chain.current, options);
+        let failure: unknown;
         try {
           return await invokeOnce(llm, schema, messages);
         } catch (err) {
           throwIfAborted();
-          lastError = err;
-          const kind = classifyLlmError(err);
-
-          // Out of this model's quota: another model, with its own limit, can take it.
-          if (isModelLimitError(err) && hasNextModel) {
-            switchModel(err);
-            continue;
-          }
-          // A fatal error on a fallback (e.g. an invalid Gemini key or an unknown model
-          // id) rules out only that model, not the call.
-          if (kind === "fatal") {
-            if (modelIndex > 0 && hasNextModel) {
-              switchModel(err);
-              continue;
-            }
-            break;
-          }
-
-          if (kind === "malformed_output") {
-            try {
-              return await repairOnce(llm, schema, messages);
-            } catch (repairErr) {
-              throwIfAborted();
-              lastError = repairErr;
-              // The repair call can hit the rate limit too: move on rather than wait.
-              if (getHttpStatus(repairErr) === 429 && hasNextModel) {
-                switchModel(repairErr);
-                continue;
-              }
-            }
-          }
-
-          // Malformed output is usually a one-off sampling miss, so it is retried like a
-          // transient failure.
-          if (retries >= MAX_RETRIES) break;
-          const delayMs = retryDelayMs(retries, lastError, err);
-          retries++;
-          if (deadline - Date.now() - delayMs < MIN_REQUEST_WINDOW_MS) break;
-          await sleep(delayMs, signal);
+          failure = err;
         }
+        lastError = failure;
+        const kind = classifyLlmError(failure);
+
+        // Out of this model's quota: another model, with its own limit, can take it.
+        if (isModelLimitError(failure) && chain.advance(failure)) continue;
+        // A fatal error on a fallback (e.g. an invalid Gemini key or an unknown model id)
+        // rules out only that model, not the call.
+        if (kind === "fatal") {
+          if (chain.onFallback && chain.advance(failure)) continue;
+          break;
+        }
+        if (kind === "malformed_output") {
+          const repaired = await tryRepair(llm, schema, messages);
+          if (repaired.ok) return repaired.value;
+          lastError = repaired.error;
+          // The repair call can hit the rate limit too: move on rather than wait.
+          if (getHttpStatus(repaired.error) === 429 && chain.advance(repaired.error)) continue;
+        }
+
+        // Malformed output is usually a one-off sampling miss, so it is retried like a
+        // transient failure.
+        if (!(await waitBeforeRetry(retries++, lastError, failure))) break;
       }
 
       throw lastError instanceof Error ? lastError : new Error("Groq invocation failed");

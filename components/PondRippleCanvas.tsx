@@ -27,6 +27,12 @@ const AGENT_RIPPLE_ORIGIN = {
 
 /** Gap between Workhorse's three ripples, one per parallel section. */
 const WORKHORSE_RIPPLE_STAGGER_MS = 90;
+/** Where the three Workhorse drops land, relative to the origin (one per parallel task). */
+const WORKHORSE_RIPPLE_OFFSETS = [
+  [0, 0],
+  [0.05, 0.04],
+  [-0.02, 0.07],
+] as const;
 
 /**
  * Ripples the background when an agent starts, or when Devil's Advocate rules: Workhorse
@@ -40,12 +46,7 @@ export function triggerAgentRipple(
   if (agent === "mastermind") {
     triggerPondRipple({ ...origin, strength: 220, accent: false });
   } else if (agent === "workhorse") {
-    const offsets = [
-      [0, 0],
-      [0.05, 0.04],
-      [-0.02, 0.07],
-    ];
-    offsets.forEach(([dx, dy], idx) =>
+    WORKHORSE_RIPPLE_OFFSETS.forEach(([dx, dy], idx) =>
       setTimeout(
         () =>
           triggerPondRipple({
@@ -136,8 +137,9 @@ export default function PondRippleCanvas() {
     };
     const onAgentRipple = (e: Event) => {
       const detail = (e as CustomEvent<RippleTriggerDetail>).detail;
-      if (detail)
+      if (detail) {
         drop(detail.nx, detail.ny, detail.accent ? 5 : 4, detail.strength, Boolean(detail.accent));
+      }
     };
 
     window.addEventListener("resize", resize);

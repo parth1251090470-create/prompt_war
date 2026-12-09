@@ -17,6 +17,11 @@ const TEAL = [29, 77, 69] as const;
 const VERMILION = [217, 78, 40] as const;
 const MAX_ALPHA = { teal: 28, vermilion: 42 } as const;
 
+/** Reads one cell of a height or tint map; cells outside the map are still water. */
+function cell(map: Float32Array, i: number): number {
+  return map[i] ?? 0;
+}
+
 export class RippleField {
   width = 0;
   height = 0;
@@ -57,8 +62,8 @@ export class RippleField {
         if (dist2 > r2) continue;
         const falloff = 1 - Math.sqrt(dist2) / (radius + 0.5);
         const idx = y * width + x;
-        this.prev[idx] += strength * falloff;
-        if (accent) this.accent[idx] = Math.min(1, this.accent[idx] + falloff * 0.9);
+        this.prev[idx] = cell(this.prev, idx) + strength * falloff;
+        if (accent) this.accent[idx] = Math.min(1, cell(this.accent, idx) + falloff * 0.9);
       }
     }
   }
@@ -76,15 +81,21 @@ export class RippleField {
       for (let x = 1; x < width - 1; x++) {
         const i = row + x;
         const value =
-          ((prev[i - 1] + prev[i + 1] + prev[i - width] + prev[i + width]) * 0.5 - curr[i]) *
+          ((cell(prev, i - 1) + cell(prev, i + 1) + cell(prev, i - width) + cell(prev, i + width)) *
+            0.5 -
+            cell(curr, i)) *
           DAMPING;
         curr[i] = value;
         const tint =
-          (accent[i - 1] + accent[i + 1] + accent[i - width] + accent[i + width]) *
+          (cell(accent, i - 1) +
+            cell(accent, i + 1) +
+            cell(accent, i - width) +
+            cell(accent, i + width)) *
           ACCENT_DIFFUSION;
         accent[i] = tint;
 
-        const slope = curr[i + 1] - curr[i - 1] + (curr[i + width] - curr[i - width]);
+        const slope =
+          cell(curr, i + 1) - cell(curr, i - 1) + (cell(curr, i + width) - cell(curr, i - width));
         const p = i * 4;
         if (Math.abs(slope) <= ENERGY_THRESHOLD && Math.abs(value) <= ENERGY_THRESHOLD) {
           pixels[p + 3] = 0;

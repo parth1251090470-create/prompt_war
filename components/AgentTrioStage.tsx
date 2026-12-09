@@ -58,19 +58,37 @@ const FINISHED: Array<AgentUiState["stateLabel"]> = [
   "NEEDS REVIEW",
 ];
 
+/** How far one agent is through the round: half while working, whole once finished. */
+function agentProgress(label: AgentUiState["stateLabel"]): number {
+  if (label === "WORKING") return 0.5;
+  return FINISHED.includes(label) ? 1 : 0;
+}
+
+/** What the progress bar says when no agent has finished the plan yet. */
+function waitingLabel(workingName: string | undefined, score: number): string {
+  if (workingName) return `${workingName} is working…`;
+  return score === 0 ? "Starting…" : "Handing over…";
+}
+
+/** The border of an agent card: teal while it works, vermilion when it raises an alert. */
+function cardBorderClass(isWorking: boolean, isAlert: boolean): string {
+  if (isWorking) return "border-pond/50 shadow-[0_0_0_4px_rgba(29,77,69,0.08)]";
+  return isAlert ? "border-flame/40" : "border-[rgba(15,31,26,0.1)]";
+}
+
 /** Rough progress of the current round, for the bar above the agent cards. */
 function roundProgress(agents: Record<AgentName, AgentUiState>): { pct: number; label: string } {
   const da = agents.devils_advocate.stateLabel;
   if (da === "APPROVED") return { pct: 100, label: "Plan approved" };
   if (da === "NEEDS REVIEW") return { pct: 100, label: "Finished — needs your review" };
-  const score = AGENT_META.reduce((sum, meta) => {
-    const label = agents[meta.key].stateLabel;
-    return sum + (label === "WORKING" ? 0.5 : FINISHED.includes(label) ? 1 : 0);
-  }, 0);
+  const score = AGENT_META.reduce(
+    (sum, meta) => sum + agentProgress(agents[meta.key].stateLabel),
+    0
+  );
   const working = AGENT_META.find((meta) => agents[meta.key].stateLabel === "WORKING");
   return {
     pct: Math.max(4, Math.round((score / 3) * 100)),
-    label: working ? `${working.name} is working…` : score === 0 ? "Starting…" : "Handing over…",
+    label: waitingLabel(working?.name, score),
   };
 }
 
@@ -131,13 +149,7 @@ export default function AgentTrioStage({
           return (
             <li
               key={meta.key}
-              className={`relative rounded-2xl border bg-white/60 p-5 transition-colors duration-300 ${
-                isWorking
-                  ? "border-pond/50 shadow-[0_0_0_4px_rgba(29,77,69,0.08)]"
-                  : isAlert
-                    ? "border-flame/40"
-                    : "border-[rgba(15,31,26,0.1)]"
-              }`}
+              className={`relative rounded-2xl border bg-white/60 p-5 transition-colors duration-300 ${cardBorderClass(isWorking, isAlert)}`}
             >
               {isWorking && <span className="working-sheen" aria-hidden="true" />}
               {idx < AGENT_META.length - 1 && (

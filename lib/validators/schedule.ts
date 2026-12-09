@@ -1,3 +1,4 @@
+import { timeToMinutes } from "@/lib/dates";
 import type { CritiqueIssue, ScheduleSlot } from "@/lib/schemas/event";
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -15,14 +16,6 @@ function quote(title: string): string {
   return `"${t.length > MAX_QUOTED_TITLE ? `${t.slice(0, MAX_QUOTED_TITLE - 1).trimEnd()}…` : t}"`;
 }
 
-/**
- * Parses "HH:MM" into minutes since 00:00 (0..1439).
- */
-export function parseTimeToMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
-}
-
 export interface NormalizedInterval {
   slot: ScheduleSlot;
   startAbs: number;
@@ -38,8 +31,8 @@ export function normalizeTimeline(slots: ScheduleSlot[]): NormalizedInterval[] {
   let prevStartAbs = -1;
 
   return slots.map((slot) => {
-    const rawStart = parseTimeToMinutes(slot.startTime);
-    let rawEnd = parseTimeToMinutes(slot.endTime);
+    const rawStart = timeToMinutes(slot.startTime);
+    let rawEnd = timeToMinutes(slot.endTime);
 
     if (prevStartAbs >= 0 && rawStart + dayOffset < prevStartAbs - 120) {
       // Crossed midnight into next day
@@ -98,9 +91,10 @@ export function validateSchedule(slots: ScheduleSlot[]): CritiqueIssue[] {
   // slot with the latest-ending slot so far, not just its neighbour: a long slot
   // (e.g. 15:45–22:00) overlaps every later slot it covers.
   const sorted = [...intervals].sort((a, b) => a.startAbs - b.startAbs);
-  let latest = sorted[0];
-  for (let i = 1; i < sorted.length; i++) {
-    const curr = sorted[i];
+  const [first, ...rest] = sorted;
+  if (!first) return issues;
+  let latest = first;
+  for (const curr of rest) {
     if (curr.startAbs < latest.endAbs) {
       const longer = curr.endAbs - curr.startAbs > latest.endAbs - latest.startAbs ? curr : latest;
       issues.push({
@@ -114,7 +108,7 @@ export function validateSchedule(slots: ScheduleSlot[]): CritiqueIssue[] {
     if (curr.endAbs > latest.endAbs) latest = curr;
   }
 
-  const minStart = sorted[0].startAbs;
+  const minStart = first.startAbs;
   const maxEnd = Math.max(...sorted.map((s) => s.endAbs));
   const totalSpan = maxEnd - minStart;
 

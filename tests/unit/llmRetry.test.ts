@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { APIError } from "groq-sdk";
+import { itemAt } from "@/tests/fixtures/itemAt";
 
 // Scripted responses for the mocked ChatGroq: structured calls and raw-text calls.
 const script = vi.hoisted(() => ({
@@ -25,7 +26,7 @@ vi.mock("@langchain/groq", () => ({
       };
     }
     async invoke(messages: Array<{ role: string; content: string }>) {
-      script.rawSystemPrompts.push(messages[0].content);
+      script.rawSystemPrompts.push(itemAt(messages, 0).content);
       const next = script.raw.shift();
       if (!next) throw new Error("No scripted raw response left");
       return { content: next() };

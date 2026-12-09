@@ -20,6 +20,11 @@ const SEGMENT_COLORS = [
 
 type SegmentColor = (typeof SEGMENT_COLORS)[number];
 
+/** The colour of the idx-th budget category; the palette repeats after five. */
+function segmentColor(idx: number): SegmentColor {
+  return SEGMENT_COLORS[idx % SEGMENT_COLORS.length] ?? SEGMENT_COLORS[0];
+}
+
 export default function BudgetSplit({ budget, totalBudget, currency, guests }: BudgetSplitProps) {
   const allocated = budget.items.reduce((sum, item) => sum + item.amount, 0);
   const perGuest = allocated / Math.max(1, guests);
@@ -36,7 +41,7 @@ export default function BudgetSplit({ budget, totalBudget, currency, guests }: B
       key: `${item.category}-${idx}`,
       dashArray: `${strokeLen} ${circumference - strokeLen}`,
       dashOffset: -prevOffset,
-      color: SEGMENT_COLORS[idx % SEGMENT_COLORS.length],
+      color: segmentColor(idx),
     });
     return acc;
   }, []);
@@ -127,7 +132,7 @@ export default function BudgetSplit({ budget, totalBudget, currency, guests }: B
 
         <ul className="space-y-3 md:col-span-8">
           {budget.items.map((item, idx) => {
-            const barColor = SEGMENT_COLORS[idx % SEGMENT_COLORS.length];
+            const barColor = segmentColor(idx);
             const pct = totalBudget > 0 ? Math.min(100, (item.amount / totalBudget) * 100) : 0;
             return (
               <li

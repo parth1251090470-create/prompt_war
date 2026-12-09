@@ -26,13 +26,14 @@ export function checkRateLimit(
   const existing = store.get(key);
   const recent = existing ? existing.timestamps.filter((ts) => ts > windowStart) : [];
 
+  // The window resets when its oldest request expires.
+  const windowOpenedAt = recent[0] ?? now;
   if (recent.length >= limit) {
-    const oldest = recent[0];
     store.set(key, { timestamps: recent });
     return {
       allowed: false,
       remaining: 0,
-      resetAt: oldest + windowMs,
+      resetAt: windowOpenedAt + windowMs,
     };
   }
 
@@ -54,7 +55,7 @@ export function checkRateLimit(
   return {
     allowed: true,
     remaining: Math.max(0, limit - recent.length),
-    resetAt: recent[0] + windowMs,
+    resetAt: windowOpenedAt + windowMs,
   };
 }
 

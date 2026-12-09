@@ -25,6 +25,17 @@ interface FormFieldProps {
  * A labelled form field. It links the control to its error or hint through
  * aria-describedby and marks it aria-invalid, so screen readers announce both.
  */
+/** The element that describes the control: its error when there is one, else its hint. */
+function describedById(
+  hasError: boolean,
+  hasHint: boolean,
+  errorId: string,
+  hintId: string
+): string | undefined {
+  if (hasError) return errorId;
+  return hasHint ? hintId : undefined;
+}
+
 export default function FormField({
   id,
   label,
@@ -37,7 +48,7 @@ export default function FormField({
 }: FormFieldProps) {
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
-  const describedBy = error ? errorId : hint ? hintId : undefined;
+  const describedBy = describedById(Boolean(error), Boolean(hint), errorId, hintId);
 
   return (
     <div className={className}>

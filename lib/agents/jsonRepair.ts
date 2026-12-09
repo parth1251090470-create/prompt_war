@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Extracts and repairs JSON from a raw LLM response (code fences, prose, trailing commas). */
 export function repairAndParseJson<T>(raw: string, schema: z.ZodType<T>): T {
   const fencedMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fencedMatch ? fencedMatch[1] : raw;
+  const candidate = fencedMatch?.[1] ?? raw;
   const firstBrace = candidate.indexOf("{");
   const lastBrace = candidate.lastIndexOf("}");
   const sliced =

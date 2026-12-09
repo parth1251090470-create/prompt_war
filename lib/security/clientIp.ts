@@ -36,9 +36,8 @@ export function getClientIp(
       .split(",")
       .map((part) => part.trim())
       .filter(Boolean);
-    if (hops.length > 0) {
-      return hops[Math.max(0, hops.length - trustedHops)];
-    }
+    const client = hops[Math.max(0, hops.length - trustedHops)];
+    if (client) return client;
   }
 
   return headers.get("x-real-ip")?.trim() || "unknown";

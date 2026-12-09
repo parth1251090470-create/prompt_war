@@ -87,7 +87,7 @@ export const DEFAULT_FALLBACK_MODELS: readonly string[] = [
 export function modelCandidates(
   primary: string,
   env: Record<string, string | undefined> = process.env
-): string[] {
+): [primary: string, ...fallbacks: string[]] {
   const configured = env.GROQ_FALLBACK_MODELS;
   const fallbacks =
     configured === undefined
@@ -97,9 +97,7 @@ export function modelCandidates(
           .map((m) => m.trim())
           .filter(Boolean);
   const hasGemini = Boolean(env.GEMINI_API_KEY?.trim());
-  return [primary, ...fallbacks.filter((m) => m !== primary)].filter(
-    (m, i) => i === 0 || hasGemini || !isGeminiModel(m)
-  );
+  return [primary, ...fallbacks.filter((m) => m !== primary && (hasGemini || !isGeminiModel(m)))];
 }
 
 /**

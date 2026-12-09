@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { EventInputSchema, type StreamEvent } from "@/lib/schemas/event";
 import { computePlanCacheKey, getCachedPlan, setCachedPlan } from "@/lib/cache/planCache";
 import { runAgentTrioGraph } from "@/lib/agents/graph";

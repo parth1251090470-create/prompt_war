@@ -17,7 +17,7 @@ describe("EventForm", () => {
     const { onSubmit, user } = setup();
     await user.click(screen.getByRole("button", { name: /commission plan/i }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
       eventType: "Product Launch",
       budget: 250000,
       currency: "INR",
@@ -48,7 +48,7 @@ describe("EventForm", () => {
     await user.click(screen.getByRole("button", { name: "Something else" }));
     await user.type(screen.getByLabelText("Custom event type"), "Rooftop Jazz Night");
     await user.click(screen.getByRole("button", { name: /commission plan/i }));
-    expect(onSubmit.mock.calls[0][0].eventType).toBe("Rooftop Jazz Night");
+    expect(onSubmit.mock.calls[0]?.[0].eventType).toBe("Rooftop Jazz Night");
   });
 
   it("updates the per-guest hint and appends requirement suggestions once", async () => {
@@ -90,7 +90,7 @@ describe("EventForm details", () => {
     await user.type(screen.getByLabelText(/special requirements/i), "Vegan menu");
     await user.click(screen.getByRole("button", { name: /commission plan/i }));
 
-    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
       eventType: "Art Exhibition",
       currency: "USD",
       startTime: "19:30",

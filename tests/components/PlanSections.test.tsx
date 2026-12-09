@@ -10,6 +10,7 @@ import ExportToolbar from "@/components/ExportToolbar";
 import FormField from "@/components/FormField";
 import { fixtureIssue, makePlan } from "@/tests/fixtures/plan";
 import { getPlanId } from "@/lib/planStorage";
+import { itemAt } from "@/tests/fixtures/itemAt";
 
 describe("ChecklistSection", () => {
   it("ticks tasks, shows progress and keeps it after a reload", async () => {
@@ -22,7 +23,7 @@ describe("ChecklistSection", () => {
 
     const progress = screen.getByRole("progressbar", { name: /checklist progress/i });
     expect(progress).toHaveAttribute("aria-valuenow", "0");
-    const [first] = screen.getAllByRole("checkbox");
+    const first = itemAt(screen.getAllByRole("checkbox"), 0);
     await user.click(first);
     expect(first).toBeChecked();
     expect(Number(progress.getAttribute("aria-valuenow"))).toBeGreaterThan(0);
@@ -94,7 +95,7 @@ describe("BudgetSplit and ScheduleTimeline", () => {
     render(<ScheduleTimeline slots={plan.schedule} />);
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
     expect(items).toHaveLength(plan.schedule.length);
-    expect(items[0]).toHaveTextContent(plan.schedule[0].title);
+    expect(items[0]).toHaveTextContent(itemAt(plan.schedule, 0).title);
   });
 });
 

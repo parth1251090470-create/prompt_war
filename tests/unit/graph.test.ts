@@ -17,6 +17,7 @@ import {
   buildDemoBudget,
   createDemoInvoker,
 } from "@/lib/agents/demo";
+import { itemAt } from "@/tests/fixtures/itemAt";
 
 describe("routeAfterCritique / shouldSendBack", () => {
   it("routes back to workhorse only when a send-back was decided", () => {
@@ -49,10 +50,15 @@ describe("ensureUniqueChecklistIds", () => {
       location: "",
       requirements: "",
     }).items;
-    const items = [base[0], { ...base[1], id: base[0].id }, { ...base[2], id: base[0].id }];
+    const first = itemAt(base, 0);
+    const items = [
+      first,
+      { ...itemAt(base, 1), id: first.id },
+      { ...itemAt(base, 2), id: first.id },
+    ];
     const ids = ensureUniqueChecklistIds(items).map((i) => i.id);
     expect(new Set(ids).size).toBe(3);
-    expect(ids[0]).toBe(base[0].id);
+    expect(ids[0]).toBe(first.id);
   });
 });
 
@@ -121,7 +127,7 @@ describe("runAgentTrioGraph with mocked ChatGroq invoker", () => {
     expect(checklistSpy).toHaveBeenCalledTimes(1);
     expect(budgetCalls).toBe(2);
     expect(plan.revisions).toHaveLength(1);
-    expect(plan.revisions[0].fixedAreas).toEqual(["budget"]);
+    expect(plan.revisions[0]?.fixedAreas).toEqual(["budget"]);
     expect(plan.isDemoMode).toBe(false);
     expect(plan.approved).toBe(true);
     expect(plan.unresolvedIssues).toEqual([]);
@@ -211,8 +217,8 @@ describe("runAgentTrioGraph with mocked ChatGroq invoker", () => {
     expect(plan.isDemoMode).toBe(true);
     expect(plan.approved).toBe(true);
     expect(plan.revisions).toHaveLength(1);
-    expect(plan.revisions[0].fixedAreas).toContain("schedule");
-    expect(plan.revisions[0].fixedAreas).toContain("budget");
+    expect(plan.revisions[0]?.fixedAreas).toContain("schedule");
+    expect(plan.revisions[0]?.fixedAreas).toContain("budget");
     expect(events.some((e) => e.type === "critique" && !e.approved)).toBe(true);
     expect(events.some((e) => e.type === "critique" && e.approved)).toBe(true);
   });
