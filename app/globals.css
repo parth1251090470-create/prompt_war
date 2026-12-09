@@ -1,0 +1,431 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Each becomes a Tailwind colour (bg-ink, text-pond/70, border-flame, ...).
+ * Text colours were chosen for WCAG AA contrast on the bone background:
+ * ink, pond, pond-soft, vermilion and alert all reach at least 4.5:1.
+ */
+@theme {
+  --color-ink: #0f1f1a;
+  --color-pond: #1d4d45;
+  --color-pond-soft: #2e6b61;
+  --color-sage: #6d8f87;
+  --color-mint: #7fc4b5;
+  --color-bone: #f2eee6;
+  --color-paper: #fbf9f4;
+  --color-linen: #f7f3ec;
+  --color-sand: #f4efe6;
+  /* Decorative accent only (dots, borders, chart segments): too light for text. */
+  --color-flame: #d94e28;
+  --color-vermilion: #be3f1b;
+  --color-vermilion-deep: #a8361a;
+  --color-alert: #b73a17;
+  --color-coral: #f08a62;
+  --color-blush: #ffd9c9;
+}
+
+:root {
+  --bg-bone: var(--color-bone);
+  --ink-green: var(--color-ink);
+  --pond-teal: var(--color-pond);
+  --pond-teal-soft: var(--color-pond-soft);
+  --vermilion-fill: var(--color-vermilion);
+  --vermilion-text: var(--color-vermilion-deep);
+  --hairline: rgba(15, 31, 26, 0.14);
+  --hairline-strong: rgba(15, 31, 26, 0.32);
+}
+
+html {
+  background-color: var(--bg-bone);
+  color: var(--ink-green);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-bone);
+  color: var(--ink-green);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* Subtle editorial film-grain overlay */
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Components ---------- */
+@layer components {
+  /* Raised paper card */
+  .surface {
+    background: linear-gradient(180deg, #fbf9f4 0%, #f7f3ec 100%);
+    border: 1px solid var(--hairline);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 24px 48px -32px rgba(15, 31, 26, 0.35),
+      0 2px 6px -2px rgba(15, 31, 26, 0.06);
+  }
+
+  /* Deep pond card for contrast moments */
+  .surface-ink {
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(46, 107, 97, 0.55) 0%, transparent 60%),
+      linear-gradient(160deg, #13281f 0%, #0f1f1a 100%);
+    color: var(--bg-bone);
+    border-radius: 1.5rem;
+    box-shadow: 0 30px 60px -30px rgba(15, 31, 26, 0.6);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--pond-teal);
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgba(15, 31, 26, 0.85);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 0.875rem;
+    border: 1px solid var(--hairline-strong);
+    background-color: rgba(255, 255, 255, 0.7);
+    padding: 0.7rem 0.95rem;
+    font-size: 1rem;
+    color: var(--ink-green);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+  .field::placeholder {
+    color: rgba(15, 31, 26, 0.4);
+  }
+  .field:hover {
+    border-color: rgba(15, 31, 26, 0.45);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--pond-teal);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(29, 77, 69, 0.14);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--vermilion-fill);
+    box-shadow: 0 0 0 4px rgba(217, 78, 40, 0.12);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: 999px;
+    padding: 0.55rem 1.15rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--pond-teal);
+    outline-offset: 3px;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .btn-primary {
+    background: var(--vermilion-fill);
+    color: #fffaf3;
+    box-shadow: 0 12px 24px -12px rgba(190, 63, 27, 0.6);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--vermilion-text);
+    transform: translateY(-1px);
+  }
+  .btn-dark {
+    background: var(--ink-green);
+    color: var(--bg-bone);
+  }
+  .btn-dark:hover:not(:disabled) {
+    background: var(--pond-teal);
+  }
+  .btn-ghost {
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--ink-green);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--pond-teal);
+    color: var(--pond-teal);
+    background: #ffffff;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.55);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8125rem;
+    color: rgba(15, 31, 26, 0.85);
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+  /* A chip on the dark ink surfaces. */
+  .chip-on-dark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    border-radius: 999px;
+    border: 1px solid rgba(242, 238, 230, 0.25);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8125rem;
+    color: rgba(242, 238, 230, 0.85);
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+  .chip-on-dark:hover:not(:disabled) {
+    border-color: rgba(242, 238, 230, 0.65);
+    color: var(--color-bone);
+  }
+  .chip-on-dark:focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 2px;
+  }
+  .chip-on-dark:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  /* After the chip rules, so it wins. Touch screens: at least 44 × 44 px targets (WCAG 2.5.5). */
+  @media (pointer: coarse) {
+    .chip,
+    .chip-on-dark {
+      min-height: 44px;
+    }
+  }
+  .chip:hover:not(:disabled) {
+    border-color: var(--pond-teal);
+    color: var(--pond-teal);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--pond-teal);
+    border-color: var(--pond-teal);
+    color: #fffaf3;
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--pond-teal);
+    outline-offset: 2px;
+  }
+  .chip:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pill-teal {
+    background: rgba(29, 77, 69, 0.1);
+    color: var(--pond-teal);
+  }
+  .pill-red {
+    background: rgba(217, 78, 40, 0.1);
+    color: var(--vermilion-text);
+  }
+  .pill-muted {
+    background: rgba(15, 31, 26, 0.06);
+    color: rgba(15, 31, 26, 0.7);
+  }
+  .pill-solid-teal {
+    background: var(--pond-teal);
+    color: #fffaf3;
+  }
+  .pill-solid-red {
+    background: var(--vermilion-fill);
+    color: #fffaf3;
+  }
+
+  .section-index {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(29, 77, 69, 0.1);
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 1.05rem;
+    color: var(--pond-teal);
+  }
+}
+
+/* Live status dot */
+@keyframes status-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(29, 77, 69, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(29, 77, 69, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(29, 77, 69, 0);
+  }
+}
+.status-dot {
+  display: inline-block;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+.status-dot-live {
+  animation: status-pulse 1.6s ease-out infinite;
+}
+
+/* Indeterminate shimmer on the active agent card */
+@keyframes card-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.working-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.working-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(29, 77, 69, 0.07), transparent);
+  animation: card-sheen 1.8s ease-in-out infinite;
+}
+
+/* Staggered editorial reveal */
+@keyframes editorial-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-stagger {
+  animation: editorial-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-delay-1 {
+  animation-delay: 80ms;
+}
+.reveal-delay-2 {
+  animation-delay: 160ms;
+}
+.reveal-delay-3 {
+  animation-delay: 240ms;
+}
+.reveal-delay-4 {
+  animation-delay: 320ms;
+}
+
+/* Reduced motion: disable all animations & transitions */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-stagger,
+  .status-dot-live,
+  .working-sheen::after {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Print / PDF stylesheet */
+@media print {
+  .no-print,
+  canvas,
+  .grain-overlay {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  section {
+    break-inside: avoid;
+    border-color: #cccccc !important;
+  }
+  .surface,
+  .surface-ink {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: 1px solid #cccccc !important;
+  }
+}

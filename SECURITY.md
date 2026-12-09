@@ -1,0 +1,26 @@
+# Security Policy
+
+## Reporting a vulnerability
+
+Please report security issues privately through GitHub: open the repository's
+**Security** tab and choose **Report a vulnerability**. Do not open a public issue.
+Expect a first reply within a few days.
+
+## How the app is protected
+
+| Threat                                                                | Defence                                                                                                                                                                                                                  | Where                                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Prompt injection through the brief, a change request or a pasted plan | All user text is sanitized (control characters and `<` `>` removed, length capped) and wrapped in `<user_data>` / `<current_draft>` delimiters; the system prompt tells every agent to treat delimited text as data only | `lib/security/sanitize.ts`, `lib/agents/prompts.ts`                                                             |
+| Malformed or hostile LLM output                                       | Every agent's output is parsed against a strict Zod schema; deterministic validators re-check schedule overlaps, budget totals and checklist coverage in code                                                            | `lib/schemas/event.ts`, `lib/validators/`                                                                       |
+| Oversized or invalid requests                                         | Bodies are capped while streaming (413, also for chunked uploads), must be `application/json` (415) and are validated with Zod (400)                                                                                     | `lib/server/planStream.ts`                                                                                      |
+| Other sites spending the LLM quota (CSRF-style abuse)                 | Cross-site requests are rejected using `Sec-Fetch-Site` and `Origin` (403)                                                                                                                                               | `lib/server/planStream.ts`                                                                                      |
+| Abuse / cost exhaustion                                               | Rate limit per client IP (429 with `Retry-After`), shared across instances via Upstash Redis when configured (addresses stored only as hashes), a per-plan LLM time budget, and a result cache                           | `lib/security/rateLimit.ts`, `lib/security/sharedRateLimit.ts`, `lib/agents/graph.ts`, `lib/cache/planCache.ts` |
+| Cross-site scripting                                                  | Per-request nonce Content-Security-Policy with `strict-dynamic`; no inline or injected scripts can run, and in production `<style>` elements need the nonce too; API responses get `default-src 'none'`                  | `proxy.ts`, `next.config.ts`                                                                                    |
+| Clickjacking, sniffing, leaks                                         | `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, HSTS, COOP/CORP, a restrictive `Permissions-Policy`, no `X-Powered-By`                                                             | `next.config.ts`                                                                                                |
+| Secret exposure                                                       | API keys are read only on the server from environment variables, never sent to the browser or logged; `.env*` files are git-ignored                                                                                      | `lib/agents/llm.ts`, `.gitignore`                                                                               |
+| Client errors leaking internals                                       | Routes return generic error messages; details go to server logs only                                                                                                                                                     | `app/api/plan/`                                                                                                 |
+| Vulnerable dependencies                                               | `npm audit` in CI, weekly Dependabot updates, CodeQL `security-extended` scanning                                                                                                                                        | `.github/`                                                                                                      |
+
+## Supported versions
+
+Only the latest version on `main` receives security fixes.
