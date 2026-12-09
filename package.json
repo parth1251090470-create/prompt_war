@@ -43,7 +43,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "eslint-config-prettier": "^10.2.0",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
