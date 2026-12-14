@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import ChecklistSection from "@/components/ChecklistSection";
 import DevilsAdvocatePanel from "@/components/DevilsAdvocatePanel";
 import BudgetSplit from "@/components/BudgetSplit";
+import PlanOverview from "@/components/PlanOverview";
 import ScheduleTimeline from "@/components/ScheduleTimeline";
 import ExportToolbar from "@/components/ExportToolbar";
 import FormField from "@/components/FormField";
@@ -35,7 +36,8 @@ describe("ChecklistSection", () => {
 });
 
 describe("DevilsAdvocatePanel", () => {
-  it("shows an approved plan with the fixes made along the way", () => {
+  it("shows an approved plan with Before -> After diffs and accessible issue toggle", async () => {
+    const user = userEvent.setup();
     render(
       <DevilsAdvocatePanel
         approved
@@ -52,8 +54,34 @@ describe("DevilsAdvocatePanel", () => {
       />
     );
     expect(screen.getByText(/approved and ready to use/i)).toBeInTheDocument();
+    expect(screen.getByText("Before")).toBeInTheDocument();
+    expect(screen.getByText("After")).toBeInTheDocument();
     expect(screen.getByText(fixtureIssue.problem)).toBeInTheDocument();
+    expect(screen.getByText("Fixed")).toBeInTheDocument();
+
+    const toggle = screen.getByRole("button", { name: /view 1 budget issue details/i });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText(/Source: Code Guardrail/)).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText(/Source: Code Guardrail/)).toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("shows a clear message when approved on the first pass with zero revisions", () => {
+    render(
+      <DevilsAdvocatePanel
+        approved
+        summary="Clean first draft."
+        unresolvedIssues={[]}
+        revisions={[]}
+      />
+    );
+    expect(screen.getByText(/approved and ready to use/i)).toBeInTheDocument();
+    expect(screen.getByText(/without requiring a send-back revision/i)).toBeInTheDocument();
   });
 
   it("flags a plan that still needs human review and lists open issues", () => {
@@ -136,5 +164,22 @@ describe("FormField", () => {
     expect(screen.getByLabelText(/Name/)).toHaveAccessibleDescription("Name is required.");
     expect(screen.getByLabelText(/Name/)).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("(optional)")).toBeInTheDocument();
+  });
+});
+
+describe("PlanOverview health score", () => {
+  it("displays the health score badge for verified and needs-review plans", () => {
+    const plan = makePlan();
+    const { rerender } = render(<PlanOverview plan={plan} actions={<div />} />);
+    expect(screen.getByText(/Health 100\/100 · Excellent/)).toBeInTheDocument();
+
+    rerender(
+      <PlanOverview
+        plan={makePlan({ approved: false, unresolvedIssues: [fixtureIssue] })}
+        actions={<div />}
+      />
+    );
+    expect(screen.getByText(/Needs attention/)).toBeInTheDocument();
+    expect(screen.queryByText(/Health 100\/100/)).not.toBeInTheDocument();
   });
 });

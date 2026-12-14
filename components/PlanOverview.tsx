@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { FinalPlan } from "@/lib/schemas/event";
 import { formatDisplayDate } from "@/lib/dates";
+import { computePlanHealthScore } from "@/lib/client/healthScore";
 
 interface PlanOverviewProps {
   plan: FinalPlan;
@@ -52,6 +53,16 @@ function Stat({ label, value, detail }: { label: string; value: string; detail: 
   );
 }
 
+function HealthBadge({ plan }: { plan: FinalPlan }) {
+  const health = computePlanHealthScore(plan);
+  const isHealthy = health.score >= 80 && plan.approved;
+  return (
+    <span className={`pill ${isHealthy ? "pill-teal" : "pill-red"}`} title={health.summary}>
+      Health {health.score}/100 · {health.label}
+    </span>
+  );
+}
+
 /**
  * The plan at a glance: status, the brief, key numbers and shortcuts to each section.
  */
@@ -79,6 +90,7 @@ export default function PlanOverview({ plan, actions }: PlanOverviewProps) {
         <span className="pill pill-muted">
           {rounds === 0 ? "Passed first review" : `${rounds} fix round${rounds === 1 ? "" : "s"}`}
         </span>
+        <HealthBadge plan={plan} />
         {plan.refinements.length > 0 && (
           <span className="pill pill-teal">
             {plan.refinements.length} change{plan.refinements.length === 1 ? "" : "s"} applied
