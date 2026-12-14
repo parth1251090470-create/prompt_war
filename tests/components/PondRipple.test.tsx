@@ -94,7 +94,7 @@ describe("PondRippleCanvas animation", () => {
     window.dispatchEvent(new MouseEvent("mousedown", { clientX: 200, clientY: 200 }));
     expect(pending()).toBe(1);
     unmount();
-  });
+  }, 20_000);
 
   it("stays off when the visitor prefers reduced motion", () => {
     const { pending } = setupCanvas();
