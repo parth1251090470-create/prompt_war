@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import type { StreamEvent } from "@/lib/schemas/event";
 import { consumeRateLimit } from "@/lib/security/sharedRateLimit";
 import { getClientIp } from "@/lib/security/clientIp";
+import { logger } from "@/lib/logger";
 
 function encodeSse(event: StreamEvent): Uint8Array {
   return new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`);
@@ -122,6 +123,7 @@ export async function readJsonBody(
   }
 }
 
+/** What a streaming API route does: run the agents, and describe a failure to the client. */
 export interface PlanStreamHandlers {
   /** Runs the agents; every event passed to emit is streamed to the client. */
   run: (emit: (event: StreamEvent) => void, signal: AbortSignal) => Promise<void>;
@@ -151,7 +153,7 @@ export function createPlanStream(req: NextRequest, handlers: PlanStreamHandlers)
         await handlers.run(send, abort.signal);
       } catch (err) {
         if (!abort.signal.aborted) {
-          console.error(`[${handlers.logLabel}] Failed.`, err);
+          logger.error(handlers.logLabel, "Failed.", err);
           send({ type: "error", message: handlers.errorMessage(err) });
         }
       } finally {

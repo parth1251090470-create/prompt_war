@@ -16,6 +16,7 @@ function quote(title: string): string {
   return `"${t.length > MAX_QUOTED_TITLE ? `${t.slice(0, MAX_QUOTED_TITLE - 1).trimEnd()}…` : t}"`;
 }
 
+/** A schedule slot on a continuous timeline, in minutes from the first slot's day. */
 export interface NormalizedInterval {
   slot: ScheduleSlot;
   startAbs: number;

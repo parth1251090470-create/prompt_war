@@ -2,6 +2,7 @@ interface RateLimitEntry {
   timestamps: number[];
 }
 
+/** Whether a request may go ahead, how many are left, and when the window resets (epoch ms). */
 export interface RateLimitResult {
   allowed: boolean;
   remaining: number;

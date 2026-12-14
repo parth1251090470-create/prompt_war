@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  EventInputSchema,
-  getEarliestTimeZoneTodayDateString,
-  getTodayDateString,
-} from "@/lib/schemas/event";
+import { getEarliestTimeZoneTodayDateString, getTodayDateString } from "@/lib/dates";
+import { EventInputSchema } from "@/lib/schemas/event";
 
 describe("EventInputSchema", () => {
   const futureDate = "2099-12-31";

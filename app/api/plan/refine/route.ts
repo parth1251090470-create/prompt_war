@@ -8,7 +8,9 @@ import {
   rejectUntrustedRequest,
 } from "@/lib/server/planStream";
 
+/** The agents need Node.js APIs (crypto, streams), not the Edge runtime. */
 export const runtime = "nodejs";
+/** Seconds a refinement may run; the live LLM budget leaves room for the Demo Mode fallback. */
 export const maxDuration = 60;
 
 const GENERIC_REFINE_ERROR =

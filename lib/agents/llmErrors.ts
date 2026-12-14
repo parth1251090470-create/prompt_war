@@ -12,6 +12,7 @@ export class LlmTimeoutError extends Error {
   }
 }
 
+/** How a failed LLM call can be recovered: retry it, repair its output, or give up. */
 export type LlmErrorKind = "retryable" | "malformed_output" | "fatal";
 
 /** The HTTP status an SDK error carries, if any. */

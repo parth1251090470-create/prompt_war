@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import type { FinalPlan } from "@/lib/schemas/event";
-import { getTodayDateString } from "@/lib/schemas/event";
+import { getTodayDateString } from "@/lib/dates";
 import {
   parseChecklistProgress,
   parseSavedPlan,

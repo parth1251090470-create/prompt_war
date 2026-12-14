@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { EventInput, FinalPlan, StreamEvent } from "@/lib/schemas/event";
 
+/** A finished plan with the events that produced it, so a cache hit replays the full trail. */
 export interface CachedPlanEntry {
   plan: FinalPlan;
   events: StreamEvent[];

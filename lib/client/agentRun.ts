@@ -6,6 +6,7 @@ export interface AgentUiState {
   stateLabel: "IDLE" | "WORKING" | "DONE" | "SENT BACK" | "APPROVED" | "NEEDS REVIEW";
 }
 
+/** The UI state of all three agents. */
 export type AgentsUiState = Record<AgentName, AgentUiState>;
 
 /** Everything the live planning room shows while (and after) the agents run. */
@@ -20,16 +21,19 @@ export interface AgentRunState {
   isCached: boolean;
 }
 
+/** What can happen to a run: a streamed event arrives, or the run is reset for a new one. */
 export type AgentRunAction =
   | { type: "reset"; isDemoMode?: boolean; announcement?: string }
   | { type: "event"; event: StreamEvent; isRefinement: boolean };
 
+/** All three agents idle, before a run starts. */
 export const INITIAL_AGENTS: AgentsUiState = {
   mastermind: { statusText: "Awaiting event brief.", stateLabel: "IDLE" },
   workhorse: { statusText: "Standing by for task assignments.", stateLabel: "IDLE" },
   devils_advocate: { statusText: "Ready to audit draft & guardrails.", stateLabel: "IDLE" },
 };
 
+/** The run state before the first event arrives. */
 export const INITIAL_RUN_STATE: AgentRunState = {
   agents: INITIAL_AGENTS,
   activeRevision: 0,
@@ -42,6 +46,7 @@ export const INITIAL_RUN_STATE: AgentRunState = {
 /** Devil's Advocate verdicts that a later "done" event must not overwrite. */
 const STICKY_VERDICTS: ReadonlyArray<AgentUiState["stateLabel"]> = ["SENT BACK", "NEEDS REVIEW"];
 
+/** Names the sections Workhorse is working on, e.g. "schedule, budget". */
 export function formatAreasLabel(areas?: CritiqueArea[]): string {
   if (!areas || areas.length === 0) return "all sections";
   return areas.join(", ");

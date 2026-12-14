@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+/** The "How it works" page: the three agents, the guardrails and the send-back loop. */
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">

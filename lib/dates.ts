@@ -51,3 +51,40 @@ export function addMinutesToTime(hhmm: string, minutes: number): string {
     (((timeToMinutes(hhmm) + minutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
+
+/** Hours between UTC and UTC-12, the last time zone on Earth to reach a new day. */
+const LATEST_TIME_ZONE_OFFSET_HOURS = 12;
+
+/** Today's date as YYYY-MM-DD on the local calendar. */
+export function getTodayDateString(now: Date = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/** Whole days from today (local calendar) until the event date; 0 on the day itself. */
+export function getDaysUntilEvent(eventDate: string, today: string = getTodayDateString()): number {
+  return Math.max(0, daysBetween(today, eventDate));
+}
+
+/**
+ * Today's date (YYYY-MM-DD) in UTC-12. The server cannot know the visitor's time zone,
+ * so it only rejects a date that is already in the past everywhere; the form applies
+ * the stricter local-calendar check in the browser.
+ */
+export function getEarliestTimeZoneTodayDateString(now: Date = new Date()): string {
+  return new Date(now.getTime() - LATEST_TIME_ZONE_OFFSET_HOURS * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** True for a real YYYY-MM-DD calendar date (so "2027-02-30" is rejected). */
+export function isValidCalendarDate(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [y, m, d] = parseYmd(dateStr);
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  return (
+    parsed.getUTCFullYear() === y && parsed.getUTCMonth() === m - 1 && parsed.getUTCDate() === d
+  );
+}

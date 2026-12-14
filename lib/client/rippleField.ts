@@ -22,6 +22,7 @@ function cell(map: Float32Array, i: number): number {
   return map[i] ?? 0;
 }
 
+/** Two height maps and a tint map that together simulate ripples on water. */
 export class RippleField {
   width = 0;
   height = 0;

@@ -20,6 +20,7 @@ function formatDuration(minutes: number): string {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
+/** The run of show as a vertical timeline with times, durations and owners. */
 export default function ScheduleTimeline({ slots }: ScheduleTimelineProps) {
   return (
     <section

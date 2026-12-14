@@ -25,8 +25,10 @@ export {
   LlmTimeoutError,
   type LlmErrorKind,
 } from "@/lib/agents/llmErrors";
+import { logger } from "@/lib/logger";
 export { buildRepairSystemPrompt, repairAndParseJson } from "@/lib/agents/jsonRepair";
 
+/** Per-call settings for a structured LLM call. */
 export interface InvokeOptions {
   temperature?: number;
   /** Output cap. Groq reserves it against the tokens-per-minute limit, so keep it tight. */
@@ -35,11 +37,13 @@ export interface InvokeOptions {
   model?: string;
 }
 
+/** The system and user prompts of one call. */
 export interface ChatMessages {
   system: string;
   user: string;
 }
 
+/** Calls an LLM and returns output validated against a Zod schema (live or Demo Mode). */
 export interface StructuredInvoker {
   invokeStructured<T>(
     schema: z.ZodType<T>,
@@ -48,6 +52,7 @@ export interface StructuredInvoker {
   ): Promise<T>;
 }
 
+/** Limits shared by every call of one planning run. */
 export interface GroqInvokerOptions {
   /** Epoch ms after which no new LLM request is started. */
   deadline?: number;
@@ -135,8 +140,9 @@ class ModelChain {
   advance(reason: unknown): boolean {
     const next = this.remaining.shift();
     if (next === undefined) return false;
-    console.warn(
-      `[llm] ${this.current} failed (HTTP ${getHttpStatus(reason) ?? "n/a"}); switching to ${next}.`
+    logger.warn(
+      "llm",
+      `${this.current} failed (HTTP ${getHttpStatus(reason) ?? "n/a"}); switching to ${next}.`
     );
     this.current = next;
     this.onFallback = true;

@@ -39,6 +39,7 @@ function deadlineState(dueDate: string, today: string): DeadlineState {
   return "upcoming";
 }
 
+/** The operations checklist, sorted by deadline, with saved ticks and a progress bar. */
 export default function ChecklistSection({ items, eventDate, planId }: ChecklistSectionProps) {
   // Saved progress and the visitor's date come from the browser (absent during SSR).
   const checked = useChecklistProgress(planId);

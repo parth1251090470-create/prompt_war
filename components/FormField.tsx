@@ -36,6 +36,7 @@ function describedById(
   return hasHint ? hintId : undefined;
 }
 
+/** A labelled form field whose control is linked to its error or hint for screen readers. */
 export default function FormField({
   id,
   label,

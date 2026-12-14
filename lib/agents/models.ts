@@ -10,6 +10,7 @@ export type AgentModelRole = "mastermind" | "schedule" | "budget" | "checklist" 
 /** The model each agent role uses. */
 export type AgentModels = Record<AgentModelRole, string>;
 
+/** Every role that can be given its own model through GROQ_MODEL_<ROLE>. */
 export const AGENT_MODEL_ROLES: readonly AgentModelRole[] = [
   "mastermind",
   "schedule",
@@ -56,6 +57,7 @@ export function resolveAgentModels(
 /** Prefix for models served by Google Gemini instead of Groq, e.g. "gemini:gemini-flash-lite-latest". */
 export const GEMINI_PREFIX = "gemini:";
 
+/** True for a model id with the "gemini:" prefix, which is sent to Google Gemini. */
 export function isGeminiModel(model: string): boolean {
   return model.startsWith(GEMINI_PREFIX);
 }

@@ -10,7 +10,9 @@ import {
   rejectUntrustedRequest,
 } from "@/lib/server/planStream";
 
+/** The agents need Node.js APIs (crypto, streams), not the Edge runtime. */
 export const runtime = "nodejs";
+/** Seconds a plan may run; the live LLM budget leaves room for the Demo Mode fallback. */
 export const maxDuration = 60;
 
 const GENERIC_PLAN_ERROR = "We couldn't finish this plan. Please try again in a moment.";

@@ -83,6 +83,7 @@ function formatPlanAsText(plan: FinalPlan): string {
   return lines.join("\n");
 }
 
+/** Plan actions: copy as text, add to calendar (.ics), print or save as PDF, download JSON. */
 export default function ExportToolbar({ plan, planId, onReset }: ExportToolbarProps) {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

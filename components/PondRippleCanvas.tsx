@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { RippleField } from "@/lib/client/rippleField";
 
+/** Where and how hard to ripple the background; nx and ny are fractions of the viewport. */
 export interface RippleTriggerDetail {
   nx: number;
   ny: number;

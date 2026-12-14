@@ -27,6 +27,7 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
   ].join("; ");
 }
 
+/** Gives every page request a fresh nonce and the matching Content Security Policy. */
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
@@ -41,6 +42,7 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+/** Pages only: API routes and static assets have their own headers. */
 export const config = {
   matcher: [
     {

@@ -25,6 +25,7 @@ function segmentColor(idx: number): SegmentColor {
   return SEGMENT_COLORS[idx % SEGMENT_COLORS.length] ?? SEGMENT_COLORS[0];
 }
 
+/** The budget split as a donut chart and per-category bars, with per-guest cost and reserve. */
 export default function BudgetSplit({ budget, totalBudget, currency, guests }: BudgetSplitProps) {
   const allocated = budget.items.reduce((sum, item) => sum + item.amount, 0);
   const perGuest = allocated / Math.max(1, guests);

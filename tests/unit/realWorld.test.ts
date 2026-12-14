@@ -5,6 +5,8 @@ import {
   formatDisplayDate,
   shiftDate,
   timeToMinutes,
+  getDaysUntilEvent,
+  getTodayDateString,
 } from "@/lib/dates";
 import { buildPlanIcs, escapeText, foldLine } from "@/lib/export/ics";
 import {
@@ -18,13 +20,7 @@ import { runAgentTrioGraph } from "@/lib/agents/graph";
 import { validateSchedule } from "@/lib/validators/schedule";
 import { validateChecklist } from "@/lib/validators/checklist";
 import { getPlanId } from "@/lib/planStorage";
-import {
-  EventInputSchema,
-  getDaysUntilEvent,
-  getTodayDateString,
-  type EventInput,
-  type FinalPlan,
-} from "@/lib/schemas/event";
+import { EventInputSchema, type EventInput, type FinalPlan } from "@/lib/schemas/event";
 
 const inDays = (n: number) => shiftDate(getTodayDateString(), n);
 

@@ -70,6 +70,7 @@ export function getPlanId(plan: FinalPlan): string {
   return (hash >>> 0).toString(36);
 }
 
+/** The last plan as saved in this browser, unparsed; null when there is none. */
 export function readLastPlanRaw(): string | null {
   return readRaw(LAST_PLAN_KEY);
 }
@@ -88,6 +89,7 @@ export function parseSavedPlan(raw: string | null): FinalPlan | null {
   }
 }
 
+/** Saves the plan in this browser so a reload brings it back. */
 export function saveLastPlan(plan: FinalPlan): void {
   writeRaw(LAST_PLAN_KEY, JSON.stringify(plan));
 }
@@ -99,6 +101,7 @@ export function clearLastPlan(): void {
   writeRaw(LAST_PLAN_KEY, null);
 }
 
+/** The saved checklist ticks of a plan, unparsed; null when there are none. */
 export function readChecklistProgressRaw(planId: string): string | null {
   return readRaw(CHECKLIST_KEY_PREFIX + planId);
 }
@@ -117,6 +120,7 @@ export function parseChecklistProgress(raw: string | null): Record<string, boole
   }
 }
 
+/** Saves which checklist items of a plan are ticked. */
 export function saveChecklistProgress(planId: string, checked: Record<string, boolean>): void {
   writeRaw(CHECKLIST_KEY_PREFIX + planId, JSON.stringify(checked));
 }

@@ -92,6 +92,7 @@ function roundProgress(agents: Record<AgentName, AgentUiState>): { pct: number; 
   };
 }
 
+/** The live planning room: each agent's state, round progress and the execution trail. */
 export default function AgentTrioStage({
   agents,
   activeRevision,

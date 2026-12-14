@@ -26,6 +26,7 @@ export {
   RefinementNotApplicableError,
   refinementIssues,
 } from "@/lib/agents/refinement";
+import { logger } from "@/lib/logger";
 
 /**
  * Time budget for all live LLM calls of one plan. It leaves headroom under the
@@ -33,6 +34,7 @@ export {
  */
 export const LIVE_LLM_BUDGET_MS = 40_000;
 
+/** Options for one planning run. */
 export interface RunPlanOptions {
   emit?: (event: StreamEvent) => void;
   invoker?: StructuredInvoker;
@@ -77,7 +79,7 @@ export async function runAgentTrioGraph(
     );
   } catch (err) {
     if (signal?.aborted || options.invoker) throw err;
-    console.error("[agent-trio] Live LLM failed; falling back to Demo Mode.", err);
+    logger.error("agent-trio", "Live LLM failed; falling back to Demo Mode.", err);
     emit({
       type: "agent_done",
       agent: "mastermind",
@@ -159,8 +161,9 @@ async function executeGraph(
     // plan Devil's Advocate fully reviewed instead of discarding the live work.
     const reviewed = tracker.lastReviewed;
     if (signal?.aborted || !reviewed) throw err;
-    console.warn(
-      "[agent-trio] Revision round failed; returning the last reviewed draft for human review.",
+    logger.warn(
+      "agent-trio",
+      "Revision round failed; returning the last reviewed draft for human review.",
       err
     );
     emit({

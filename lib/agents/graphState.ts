@@ -34,7 +34,9 @@ export const AgentGraphState = Annotation.Root({
   sendBack: Annotation<boolean>,
 });
 
+/** The full state the graph nodes read. */
 export type GraphStateType = typeof AgentGraphState.State;
+/** A partial state a graph node returns. */
 export type GraphUpdate = typeof AgentGraphState.Update;
 
 /**

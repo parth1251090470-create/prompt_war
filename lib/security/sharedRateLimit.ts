@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { checkRateLimit, type RateLimitResult } from "@/lib/security/rateLimit";
+import { logger } from "@/lib/logger";
 
 /** How long the shared store may take before the in-memory limiter is used instead. */
 const STORE_TIMEOUT_MS = 800;
@@ -76,7 +77,7 @@ export async function consumeRateLimit(
     try {
       return await upstashRateLimit(config, clientKey, limit, windowMs, now);
     } catch (err) {
-      console.warn("[rate-limit] Shared store unavailable; using the in-memory limiter.", err);
+      logger.warn("rate-limit", "Shared store unavailable; using the in-memory limiter.", err);
     }
   }
   return checkRateLimit(clientKey, limit, windowMs, now);

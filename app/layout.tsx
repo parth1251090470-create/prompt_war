@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
+import NavLink from "@/components/NavLink";
 import { connection } from "next/server";
 import "./globals.css";
 
@@ -23,12 +24,14 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+/** Page title and description for browsers, search engines and link previews. */
 export const metadata: Metadata = {
   title: "The Agent Trio — AI Event Planner",
   description:
     "Three AI agents — Mastermind, Workhorse, and Devil's Advocate — collaborate with deterministic guardrails to craft a practical, verified event plan.",
 };
 
+/** Shell of every page: fonts, skip link, header, footer and the CSP nonce. */
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -69,18 +72,8 @@ export default async function RootLayout({
                 </span>
               </Link>
               <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
-                <Link
-                  href="/"
-                  className="inline-flex min-h-[44px] items-center rounded-full px-3 text-sm text-ink/80 hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pond"
-                >
-                  Planner
-                </Link>
-                <Link
-                  href="/about"
-                  className="inline-flex min-h-[44px] items-center rounded-full px-3 text-sm text-ink/80 hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pond"
-                >
-                  How it works
-                </Link>
+                <NavLink href="/">Planner</NavLink>
+                <NavLink href="/about">How it works</NavLink>
               </nav>
             </div>
           </header>

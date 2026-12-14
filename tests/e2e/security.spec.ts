@@ -16,6 +16,8 @@ test("pages send security headers and run without Content-Security-Policy violat
   expect(headers["x-frame-options"]).toBe("DENY");
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["cross-origin-opener-policy"]).toBe("same-origin");
+  expect(headers["x-permitted-cross-domain-policies"]).toBe("none");
+  expect(headers["origin-agent-cluster"]).toBe("?1");
   expect(headers["x-powered-by"]).toBeUndefined();
 
   await page.getByRole("button", { name: /commission plan/i }).click();
