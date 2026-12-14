@@ -11,6 +11,7 @@ import PlanOverview from "@/components/PlanOverview";
 import ExportToolbar from "@/components/ExportToolbar";
 import RefinePanel from "@/components/RefinePanel";
 import ScheduleTimeline from "@/components/ScheduleTimeline";
+import VendorMessagesPanel from "@/components/VendorMessagesPanel";
 import BudgetSplit from "@/components/BudgetSplit";
 import ChecklistSection from "@/components/ChecklistSection";
 import DevilsAdvocatePanel from "@/components/DevilsAdvocatePanel";
@@ -301,6 +302,7 @@ function PlanSections({
         approved={plan.approved}
         unresolvedIssues={plan.unresolvedIssues}
       />
+      <VendorMessagesPanel plan={plan} />
     </div>
   );
 }
