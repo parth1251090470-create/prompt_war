@@ -1,79 +1,34 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import {
-  CURRENCY_SYMBOLS,
   DEFAULT_START_TIME,
   EVENT_INPUT_LIMITS,
-  getTodayDateString,
-  isValidCalendarDate,
   PRESET_EVENT_TYPES,
-  SUPPORTED_CURRENCIES,
-  type CurrencyCode,
   type EventInput,
 } from "@/lib/schemas/event";
-import { daysBetween } from "@/lib/dates";
+import { daysBetween, getTodayDateString, isValidCalendarDate } from "@/lib/dates";
 import {
-  appendRequirement,
-  budgetPerGuest,
   defaultEventDate,
   preparationHint,
+  stressTestFormValues,
   validateEventForm,
   type EventFormValues,
   type FieldErrors,
 } from "@/lib/client/eventForm";
+import BudgetField from "@/components/BudgetField";
+import EventTypePicker, { CUSTOM_EVENT_TYPE } from "@/components/EventTypePicker";
 import FormField from "@/components/FormField";
+import FormStep from "@/components/FormStep";
 import MagneticButton from "@/components/MagneticButton";
+import RequirementsField from "@/components/RequirementsField";
 
 interface EventFormProps {
   onSubmit: (input: EventInput) => void;
   isSubmitting: boolean;
 }
 
-const CUSTOM_EVENT_TYPE = "Custom";
-
-const REQUIREMENT_SUGGESTIONS = [
-  "Vegetarian options",
-  "Wheelchair access",
-  "No alcohol",
-  "Kids' corner",
-  "Rain backup",
-  "Live music",
-];
-
 const LIMITS = EVENT_INPUT_LIMITS;
-
-function FormStep({
-  index,
-  title,
-  description,
-  className = "",
-  children,
-}: {
-  index: number;
-  title: string;
-  description: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  const headingId = `form-step-${index}`;
-  return (
-    <fieldset aria-labelledby={headingId} className={`p-6 sm:p-8 ${className}`}>
-      <div className="mb-6 flex items-center gap-3">
-        <span className="section-index" aria-hidden="true">
-          {index}
-        </span>
-        <div>
-          <h2 id={headingId} className="font-display text-2xl tracking-tight text-ink">
-            {title}
-          </h2>
-          <p className="text-sm text-ink/70">{description}</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-12">{children}</div>
-    </fieldset>
-  );
-}
 
 /** The event brief: what, when, budget and guests, plus optional details. */
 export default function EventForm({ onSubmit, isSubmitting }: EventFormProps) {
@@ -111,8 +66,14 @@ export default function EventForm({ onSubmit, isSubmitting }: EventFormProps) {
     onSubmit(result.input);
   };
 
-  const symbol = CURRENCY_SYMBOLS[values.currency].trim();
-  const perGuest = budgetPerGuest(values.budget, values.guests);
+  const handleStressTest = () => {
+    const sample = stressTestFormValues();
+    setPreset(CUSTOM_EVENT_TYPE);
+    setCustomEventType(sample.customEventType);
+    setValues(sample.values);
+    setErrors({});
+  };
+
   const daysAway = isValidCalendarDate(values.date) ? daysBetween(today, values.date) : null;
 
   return (
@@ -122,76 +83,13 @@ export default function EventForm({ onSubmit, isSubmitting }: EventFormProps) {
         title="The essentials"
         description="What, when, how much and for how many."
       >
-        <FormField
-          id="event-type-select"
-          label="Event type"
+        <EventTypePicker
+          preset={preset}
+          customEventType={customEventType}
           error={errors.eventType}
-          className="md:col-span-12"
-        >
-          {(control) => (
-            <>
-              <div
-                role="group"
-                aria-label="Quick pick event type"
-                className="mb-3 flex flex-wrap gap-2"
-              >
-                {PRESET_EVENT_TYPES.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={preset === option}
-                    onClick={() => setPreset(option)}
-                    className="chip"
-                  >
-                    {option}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  aria-pressed={isCustom}
-                  onClick={() => setPreset(CUSTOM_EVENT_TYPE)}
-                  className="chip"
-                >
-                  <span aria-hidden="true">+ </span>Something else
-                </button>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <select
-                  {...control}
-                  value={preset}
-                  onChange={(e) => setPreset(e.target.value)}
-                  className="field"
-                >
-                  {PRESET_EVENT_TYPES.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                  <option value={CUSTOM_EVENT_TYPE}>Custom event type...</option>
-                </select>
-                {isCustom && (
-                  <div>
-                    <label htmlFor="custom-event-type" className="sr-only">
-                      Custom event type
-                    </label>
-                    <input
-                      id="custom-event-type"
-                      type="text"
-                      maxLength={LIMITS.eventTypeMax}
-                      autoFocus
-                      placeholder="e.g. Rooftop vinyl listening session"
-                      value={customEventType}
-                      onChange={(e) => setCustomEventType(e.target.value)}
-                      aria-describedby={control["aria-describedby"]}
-                      aria-invalid={control["aria-invalid"]}
-                      className="field"
-                    />
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </FormField>
+          onPresetChange={setPreset}
+          onCustomChange={setCustomEventType}
+        />
 
         <FormField
           id="event-date"
@@ -213,49 +111,14 @@ export default function EventForm({ onSubmit, isSubmitting }: EventFormProps) {
           )}
         </FormField>
 
-        <FormField
-          id="event-budget"
-          label={`Total budget (${symbol})`}
+        <BudgetField
+          budget={values.budget}
+          currency={values.currency}
+          guests={values.guests}
           error={errors.budget}
-          hint={
-            perGuest !== null
-              ? `≈ ${symbol}${perGuest.toLocaleString()} per guest`
-              : "Everything included: venue, food, staff, extras."
-          }
-          className="md:col-span-5"
-        >
-          {(control) => (
-            <div className="flex items-stretch gap-2">
-              <label htmlFor="event-currency" className="sr-only">
-                Currency
-              </label>
-              <select
-                id="event-currency"
-                value={values.currency}
-                onChange={(e) => set("currency")(e.target.value as CurrencyCode)}
-                className="field font-mono-tech w-[5.75rem] shrink-0 text-sm"
-              >
-                {SUPPORTED_CURRENCIES.map((code) => (
-                  <option key={code} value={code}>
-                    {code}
-                  </option>
-                ))}
-              </select>
-              <input
-                {...control}
-                type="number"
-                required
-                min={LIMITS.budgetMin}
-                max={LIMITS.budgetMax}
-                step="any"
-                inputMode="decimal"
-                value={values.budget}
-                onChange={(e) => set("budget")(e.target.value)}
-                className="field tabular-nums"
-              />
-            </div>
-          )}
-        </FormField>
+          onBudgetChange={set("budget")}
+          onCurrencyChange={set("currency")}
+        />
 
         <FormField
           id="event-guests"
@@ -325,47 +188,11 @@ export default function EventForm({ onSubmit, isSubmitting }: EventFormProps) {
           )}
         </FormField>
 
-        <FormField
-          id="event-requirements"
-          label="Special requirements"
-          optional
+        <RequirementsField
+          value={values.requirements}
           error={errors.requirements}
-          hint={`${values.requirements.length}/${LIMITS.requirementsMax} · every requirement gets a checklist task and a budget line.`}
-          className="md:col-span-12"
-          extra={
-            <div
-              role="group"
-              aria-label="Add a common requirement"
-              className="mt-2.5 flex flex-wrap gap-2"
-            >
-              {REQUIREMENT_SUGGESTIONS.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  onClick={() =>
-                    set("requirements")(appendRequirement(values.requirements, suggestion))
-                  }
-                  className="chip"
-                >
-                  <span aria-hidden="true">+ </span>
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          }
-        >
-          {(control) => (
-            <textarea
-              {...control}
-              rows={2}
-              maxLength={LIMITS.requirementsMax}
-              placeholder="e.g. 30% vegetarian, wheelchair access, outdoor with rain backup, no alcohol"
-              value={values.requirements}
-              onChange={(e) => set("requirements")(e.target.value)}
-              className="field resize-y"
-            />
-          )}
-        </FormField>
+          onChange={set("requirements")}
+        />
       </FormStep>
 
       <div className="flex flex-col items-stretch justify-between gap-4 border-t border-[rgba(15,31,26,0.1)] px-6 py-5 sm:flex-row sm:items-center sm:px-8">
@@ -373,15 +200,25 @@ export default function EventForm({ onSubmit, isSubmitting }: EventFormProps) {
           <span className="font-medium text-ink">Takes about a minute.</span> Watch the three agents
           draft, check and fix your plan live.
         </p>
-        <MagneticButton
-          type="submit"
-          disabled={isSubmitting}
-          aria-busy={isSubmitting}
-          className="btn btn-primary min-h-[52px] px-7 text-base"
-        >
-          {isSubmitting ? "Convening Trio..." : "Commission Plan"}
-          <span aria-hidden="true">→</span>
-        </MagneticButton>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={handleStressTest}
+            className="btn btn-secondary min-h-[44px] px-4 text-sm"
+          >
+            Load stress test
+          </button>
+          <MagneticButton
+            type="submit"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+            className="btn btn-primary min-h-[52px] px-7 text-base"
+          >
+            {isSubmitting ? "Convening Trio..." : "Commission Plan"}
+            <span aria-hidden="true">→</span>
+          </MagneticButton>
+        </div>
       </div>
     </form>
   );

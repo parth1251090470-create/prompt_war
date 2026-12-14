@@ -111,4 +111,28 @@ describe("EventForm details", () => {
     expect(onSubmit).not.toHaveBeenCalled();
     expect(date).toHaveAccessibleDescription(/cannot be in the past/i);
   });
+
+  it("fills the stress test preset via keyboard without auto-submitting, then submits cleanly", async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(<EventForm onSubmit={onSubmit} isSubmitting={false} />);
+
+    const stressBtn = screen.getByRole("button", { name: /load stress test/i });
+    stressBtn.focus();
+    await user.keyboard("{Enter}");
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Custom event type")).toHaveValue("Stress Test Gala");
+    expect(screen.getByLabelText(/total budget/i)).toHaveValue(120000);
+    expect(screen.getByLabelText("Guests")).toHaveValue(250);
+
+    await user.click(screen.getByRole("button", { name: /commission plan/i }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+      eventType: "Stress Test Gala",
+      budget: 120000,
+      guests: 250,
+      startTime: "21:00",
+    });
+  });
 });

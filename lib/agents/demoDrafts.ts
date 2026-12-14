@@ -1,6 +1,5 @@
 /** Deterministic Demo Mode drafts for each agent, tailored to the event brief. */
 import {
-  getDaysUntilEvent,
   type BudgetOutput,
   type ChecklistItem,
   type ChecklistOutput,
@@ -9,7 +8,7 @@ import {
   type ScheduleOutput,
   type ScheduleSlot,
 } from "@/lib/schemas/event";
-import { addMinutesToTime } from "@/lib/dates";
+import { addMinutesToTime, getDaysUntilEvent } from "@/lib/dates";
 
 /**
  * Builds deterministic Mastermind tasks tailored to the user's event input.
@@ -181,10 +180,11 @@ export function buildDemoBudget(input: EventInput, hasCritique: boolean): Budget
  * Generates a guest-scaled operational checklist whose deadlines are all still
  * reachable (no deadline earlier than today), plus an item for special requirements.
  */
-export function buildDemoChecklist(input: EventInput): ChecklistOutput {
+export function buildDemoChecklist(input: EventInput, hasCritique = true): ChecklistOutput {
   const daysLeft = getDaysUntilEvent(input.date);
   const due = (idealDaysBefore: number) => Math.min(idealDaysBefore, daysLeft);
   const bufferGuests = Math.ceil(input.guests * 1.1);
+  const omitSafetyDraft = !hasCritique && input.eventType.toLowerCase().includes("stress test");
 
   const items: ChecklistItem[] = [
     {
@@ -211,14 +211,18 @@ export function buildDemoChecklist(input: EventInput): ChecklistOutput {
       dueDaysBefore: due(5),
       priority: "essential",
     },
-    {
-      id: "chk-safety",
-      category: "safety",
-      task: `Verify emergency egress signage, first-aid kit, and crowd stewards`,
-      quantityHint: `${Math.max(1, Math.ceil(input.guests / 50))} stewards + 1 med kit`,
-      dueDaysBefore: due(3),
-      priority: "essential",
-    },
+    ...(omitSafetyDraft
+      ? []
+      : [
+          {
+            id: "chk-safety",
+            category: "safety" as const,
+            task: `Verify emergency egress signage, first-aid kit, and crowd stewards`,
+            quantityHint: `${Math.max(1, Math.ceil(input.guests / 50))} stewards + 1 med kit`,
+            dueDaysBefore: due(3),
+            priority: "essential" as const,
+          },
+        ]),
     {
       id: "chk-av",
       category: "av_tech",

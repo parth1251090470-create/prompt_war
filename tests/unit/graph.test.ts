@@ -222,6 +222,29 @@ describe("runAgentTrioGraph with mocked ChatGroq invoker", () => {
     expect(events.some((e) => e.type === "critique" && !e.approved)).toBe(true);
     expect(events.some((e) => e.type === "critique" && e.approved)).toBe(true);
   });
+
+  it("triggers schedule, budget, and checklist send-back in demo mode for the stress-test brief", async () => {
+    const stressPlan = await runAgentTrioGraph(
+      {
+        eventType: "Stress Test Gala",
+        date: "2099-08-20",
+        budget: 120000,
+        currency: "INR",
+        guests: 250,
+        startTime: "21:00",
+        location: "Pune",
+        requirements: "vegetarian options, wheelchair access",
+      },
+      { forceDemo: true }
+    );
+
+    expect(stressPlan.isDemoMode).toBe(true);
+    expect(stressPlan.approved).toBe(true);
+    expect(stressPlan.revisions).toHaveLength(1);
+    expect(stressPlan.revisions[0]?.fixedAreas).toEqual(
+      expect.arrayContaining(["schedule", "budget", "checklist"])
+    );
+  });
 });
 
 describe("repairAndParseJson", () => {

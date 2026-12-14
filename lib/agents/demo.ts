@@ -52,6 +52,7 @@ export function createDemoInvoker(initialInput: EventInput): StructuredInvoker {
   let input = initialInput;
   let scheduleCalls = 0;
   let budgetCalls = 0;
+  let checklistCalls = 0;
 
   return {
     async invokeStructured<T>(
@@ -79,7 +80,8 @@ export function createDemoInvoker(initialInput: EventInput): StructuredInvoker {
         return buildDemoBudget(input, hasCritique || budgetCalls > 1) as T;
       }
       if (sys.includes("Checklist specialist")) {
-        return buildDemoChecklist(input) as T;
+        checklistCalls += 1;
+        return buildDemoChecklist(input, hasCritique || checklistCalls > 1) as T;
       }
       if (sys.includes("Devil's Advocate")) {
         const parsed = JSON.parse(messages.user) as {
